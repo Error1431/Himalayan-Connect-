@@ -44,7 +44,7 @@ A full-stack platform that connects Himalayan farmers and homestay owners direct
 | **AI** | OpenAI `gpt-4o-mini` + local rule-based fallback engine |
 | **Auth** | JWT, bcrypt, Passport.js (Google OAuth), Fast2SMS (phone OTP) |
 | **Payments** | Razorpay |
-| **File Storage** | Cloudinary (local-disk fallback for dev) |
+| **File Storage** | MongoDB GridFS by default (persistent, no extra service); Cloudinary optional |
 | **Deployment** | Frontend → Vercel · Backend → Render |
 
 ## Setup Instructions
@@ -88,7 +88,7 @@ npm start                # http://localhost:3000
 | `OPENAI_API_KEY` | For real AI answers | Falls back to the local rule-based engine if blank |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google Sign-In | From Google Cloud Console |
 | `SMS_API_KEY` | For real phone OTP SMS | From Fast2SMS dashboard → Dev API. Without it, OTPs are logged to the server console |
-| `CLOUDINARY_*` | Recommended for production | Local disk is used as a fallback in dev |
+| `CLOUDINARY_*` | Optional | Without them, photos and videos are stored in MongoDB and survive restarts |
 
 `Backend/.env` is git-ignored and **not** included in this zip — copy it from `Backend/.env.example`.
 
@@ -165,7 +165,7 @@ The frontend talks to the backend only through `REACT_APP_API_URL`; the backend 
 ## Known Limitations
 
 - Without `OPENAI_API_KEY`, the AI assistant answers only from the local rule-based engine (no open-ended AI responses)
-- Without Cloudinary credentials, uploaded images are stored on local disk and are lost on redeploy to an ephemeral host (e.g. Render)
+- Uploaded photos are stored in MongoDB (compressed to WebP, max 1600px). A free Atlas cluster is 512 MB; if you expect heavy video use, add Cloudinary credentials
 - Without SMTP credentials, verification emails are printed to the server console instead of being sent
 - Payment flow requires a Razorpay test/live account; checkout can't complete without keys
 - DigiLocker (instant Aadhaar verification) is not wired up — manual document upload is used instead

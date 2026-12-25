@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { resolveImageUrl } from '../utils/media';
 import { useAuth } from '../context/AuthContext';
 import { useLocation } from 'react-router-dom';
 import api, { API_BASE_URL } from '../utils/api';
@@ -355,7 +356,7 @@ const Messages = () => {
                                 <div className="bg-surface dark:bg-surface rounded-xl p-3 mb-4 border-2 border-green-200 flex items-center gap-3 shadow-sm dark:shadow-none hover:shadow-md transition">
                                     {selectedChat.productReference.imageURL && (
                                         <img
-                                            src={`${API_BASE_URL}${selectedChat.productReference.imageURL}`}
+                                            src={resolveImageUrl(selectedChat.productReference.imageURL)}
                                             alt={selectedChat.productReference.productName}
                                             className="w-16 h-16 object-cover rounded-lg shadow-md"
                                             onError={(e) => {

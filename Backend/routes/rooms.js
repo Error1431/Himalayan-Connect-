@@ -11,7 +11,7 @@ const {
   deleteRoom
 } = require('../controllers/roomController');
 
-router.post('/', protect, upload.array('images', 5), createRoom);
+router.post('/', protect, upload.imagesOnly.array('images', 5), createRoom);
 router.get('/mine', protect, getMyRooms);
 router.get('/user/:userId', getRoomsByUser);
 router.get('/:id', getRoomById);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { resolveImageUrl } from '../utils/media';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api, { API_BASE_URL } from '../utils/api';
@@ -591,7 +592,7 @@ const FarmerDashboard = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map((prod) => {
-                  const imageUrl = prod.imageURL ? `${API_BASE_URL}${prod.imageURL}` : null;
+                  const imageUrl = prod.imageURL ? resolveImageUrl(prod.imageURL) : null;
                   const displayAddress = prod.locationAddress || 'Location';
 
                   return (

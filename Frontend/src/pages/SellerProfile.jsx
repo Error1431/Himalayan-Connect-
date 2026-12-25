@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { resolveImageUrl } from '../utils/media';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FaMapMarkerAlt, FaCheckCircle, FaStar, FaSeedling, FaHome, FaCommentDots, FaImage, FaVideo, FaPlus, FaTimes, FaUpload, FaThLarge, FaLeaf, FaBed, FaWifi, FaUtensils, FaAward, FaUsers, FaCalendar, FaMapPin, FaPhone, FaEnvelope, FaTrash, FaEdit, FaHeart, FaShare, FaEllipsisV, FaCloudUploadAlt, FaPlay, FaFileAlt, FaShoppingCart } from 'react-icons/fa';
 import { useTheme } from '../context/ThemeContext';
@@ -14,7 +15,7 @@ const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 const getAvatarUrl = (avatar) => {
   if (!avatar) return null;
   if (avatar.startsWith('http://') || avatar.startsWith('https://')) return avatar;
-  return `${API_BASE_URL}${avatar}`;
+  return resolveImageUrl(avatar);
 };
 
 export default function SellerProfile() {
@@ -416,7 +417,7 @@ export default function SellerProfile() {
       price: room.pricePerNight,
       unit: 'night',
       image: room.images && room.images[0]
-        ? (room.images[0].startsWith('http') ? room.images[0] : `${API_BASE_URL}${room.images[0]}`)
+        ? (resolveImageUrl(room.images[0]))
         : '',
       sellerId: host._id,
       sellerName: host.name
@@ -702,7 +703,7 @@ export default function SellerProfile() {
                           }`}
                       >
                         <img
-                          src={product.imageUrl ? `${API_BASE_URL}${product.imageUrl}` : (product.image || 'https://via.placeholder.com/400x300?text=Fresh+Himalayan+Produce')}
+                          src={product.imageUrl ? resolveImageUrl(product.imageUrl) : (product.image || 'https://via.placeholder.com/400x300?text=Fresh+Himalayan+Produce')}
                           alt={product.productName || product.name}
                           className="w-full h-40 object-cover"
                         />

@@ -1,59 +1,10 @@
 const Settings = require('../models/Settings');
 const User = require('../models/User');
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-const { getFileUrl } = require('../middleware/upload');
+const { getFileUrl, deleteStoredFile, makeUploader } = require('../middleware/upload');
 
-// See middleware/upload.js for the full explanation — same fix applied here
-// since avatars had their own separate multer config using local disk too.
-const cloudinaryConfigured = !!(
-    process.env.CLOUDINARY_CLOUD_NAME &&
-    process.env.CLOUDINARY_API_KEY &&
-    process.env.CLOUDINARY_API_SECRET
-);
-
-const imageFileFilter = (req, file, cb) => {
-    const filetypes = /jpeg|jpg|png|webp|gif/;
-    const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = filetypes.test(file.mimetype);
-    if (mimetype && extname) return cb(null, true);
-    cb(new Error('Only image files are allowed!'));
-};
-
-let storage;
-if (cloudinaryConfigured) {
-    const cloudinary = require('cloudinary').v2;
-    const { CloudinaryStorage } = require('multer-storage-cloudinary');
-    cloudinary.config({
-        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-        api_key: process.env.CLOUDINARY_API_KEY,
-        api_secret: process.env.CLOUDINARY_API_SECRET,
-    });
-    storage = new CloudinaryStorage({
-        cloudinary,
-        params: { folder: 'himalaya-connect/avatars', public_id: (req, file) => `avatar-${Date.now()}` },
-    });
-} else {
-    const uploadDir = 'uploads/avatars/';
-    if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    storage = multer.diskStorage({
-        destination: (req, file, cb) => cb(null, uploadDir),
-        filename: (req, file, cb) => {
-            const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-            cb(null, 'avatar-' + uniqueSuffix + path.extname(file.originalname));
-        }
-    });
-}
-
-const upload = multer({
-    storage,
-    limits: { fileSize: 2 * 1024 * 1024 },
-    fileFilter: imageFileFilter
-}).single('avatar');
-
+// Avatars share the app-wide storage (MongoDB by default, Cloudinary if
+// configured) — see middleware/upload.js. Photos only, 2 MB max.
+const upload = makeUploader({ imagesOnly: true, maxSize: 2 * 1024 * 1024 }).single('avatar');
 exports.uploadAvatar = upload;
 
 exports.getSettings = async (req, res) => {
@@ -116,13 +67,11 @@ exports.updateSettings = async (req, res) => {
 
         if (req.file) {
             if (settings.profile.avatar) {
-                const oldAvatarPath = path.join(__dirname, '..', settings.profile.avatar);
-                if (fs.existsSync(oldAvatarPath)) {
-                    try {
-                        fs.unlinkSync(oldAvatarPath);
-                    } catch (err) {
-                        console.error('Error deleting old avatar:', err);
-                    }
+                // Remove the photo being replaced, wherever it is stored.
+                try {
+                    await deleteStoredFile(settings.profile.avatar);
+                } catch (err) {
+                    console.error('Error deleting old avatar:', err.message);
                 }
             }
             settings.profile.avatar = getFileUrl(req.file, 'avatars');

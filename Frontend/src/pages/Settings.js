@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { resolveImageUrl } from '../utils/media';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useTheme } from '../context/ThemeContext';
@@ -99,7 +100,7 @@ const Settings = () => {
             setSettings(response.data.settings);
 
             if (response.data.settings.profile.avatar) {
-                setAvatarPreview(`${API_BASE_URL}${response.data.settings.profile.avatar}`);
+                setAvatarPreview(resolveImageUrl(response.data.settings.profile.avatar));
             }
 
             if (response.data.settings.account) {

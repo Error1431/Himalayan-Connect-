@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { resolveImageUrl } from '../utils/media';
 import { motion } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -56,7 +57,7 @@ const Navbar = () => {
     try {
       const response = await api.get('/settings');
       if (response.data.settings?.profile?.avatar) {
-        setAvatar(`${API_BASE_URL}${response.data.settings.profile.avatar}`);
+        setAvatar(resolveImageUrl(response.data.settings.profile.avatar));
       }
     } catch { }
   };

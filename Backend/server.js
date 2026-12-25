@@ -180,6 +180,7 @@ const mountRoute = (routePath, routeFiles) => {
 
 mountRoute('/api/auth', ['auth', 'authRoutes']);
 mountRoute('/api/farmers', ['farmers', 'farmerRoutes']);
+mountRoute('/api/files', ['files']);
 mountRoute('/api/products', ['product']);
 mountRoute('/api/homestays', ['homestay']);
 mountRoute('/api/experiences', ['experiences', 'experienceRoutes']);
@@ -247,6 +248,26 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  // Upload problems (too big, wrong type, too many files) are the sender's
+  // mistake: report them plainly instead of as a server crash.
+  if (err && (err.name === 'MulterError' || (err.status && err.status < 500))) {
+    // The sender may still be streaming the rest of a refused file. Telling
+    // the client not to reuse this connection makes sure it reads our message
+    // instead of hitting a reset socket.
+    res.set('Connection', 'close');
+  }
+  if (err && err.name === 'MulterError') {
+    const messages = {
+      LIMIT_FILE_SIZE: 'That file is too large.',
+      LIMIT_FILE_COUNT: 'Too many files were selected.',
+      LIMIT_UNEXPECTED_FILE: 'Unexpected file field.',
+    };
+    return res.status(400).json({ success: false, message: messages[err.code] || err.message });
+  }
+  if (err && err.status && err.status < 500) {
+    return res.status(err.status).json({ success: false, message: err.message });
+  }
+
   console.error('❌ Server Error:', err.stack);
 
   res.status(err.status || 500).json({
@@ -261,7 +282,7 @@ server.listen(PORT, () => {
   console.log('🚀 ═══════════════════════════════════════════════════');
   console.log(`🌐 Server running on port ${PORT}`);
   console.log(`🔗 Frontend URL: ${FRONTEND_URL}`);
-  console.log(`📁 Uploads folder: ${uploadsPath}`);
+  console.log(`📁 Legacy uploads folder (old files only): ${uploadsPath}`);
   console.log(`⚙️  Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`💬 Socket.IO enabled for real-time chat`);
   console.log('🚀 ═══════════════════════════════════════════════════');

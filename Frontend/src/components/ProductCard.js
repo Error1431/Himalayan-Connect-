@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { resolveImageUrl } from '../utils/media';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -37,7 +38,7 @@ const ProductCard = ({ product }) => {
   const farmerId = product.farmer?._id || product.farmerId || product.farmer;
 
   const productImage = product.imageUrl
-    ? (product.imageUrl.startsWith('http') ? product.imageUrl : `${API_BASE_URL}${product.imageUrl}`)
+    ? (resolveImageUrl(product.imageUrl))
     : (product.image || 'https://via.placeholder.com/400x300?text=Fresh+Himalayan+Produce');
 
   const cartItem = {
@@ -144,7 +145,7 @@ const ProductCard = ({ product }) => {
 
   const getImageUrl = () => {
     if (product.imageURL) {
-      return `${API_BASE_URL}${product.imageURL}`;
+      return resolveImageUrl(product.imageURL);
     }
     if (product.images?.[0]?.url) {
       return product.images[0].url;
